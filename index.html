@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>SILT &amp; RUST — bodycam speedrun</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070a0c'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e23b2e'/%3E%3C/svg%3E" />
+<style>
+  :root { --ink: #d8e2e6; }
+  html, body { margin: 0; padding: 0; height: 100%; background: #000; overflow: hidden; }
+  body { font-family: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #05070a; cursor: crosshair; }
+  #view.locked { cursor: none; }
+  #boot { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: radial-gradient(120% 90% at 50% 40%, #10171c 0%, #05080a 55%, #000 100%); transition: opacity .7s ease; }
+  #boot.gone { opacity: 0; pointer-events: none; }
+  .boot-in { width: min(560px, 86vw); text-align: left; }
+  .boot-tag { font-size: 11px; letter-spacing: .42em; color: #6f8590; text-transform: uppercase; }
+  #boot h1 { font-size: clamp(30px, 6vw, 54px); letter-spacing: .14em; margin: 10px 0 4px; font-weight: 500; }
+  #boot p { color: #7d919b; font-size: 12.5px; line-height: 1.7; margin: 0 0 22px; letter-spacing: .04em; }
+  .bar { height: 2px; background: #172025; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 4%; background: #b9d2dd; transition: width .35s ease; }
+  #bootmsg { margin-top: 12px; font-size: 11px; letter-spacing: .22em; color: #5d707a; }
+  #pause { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(2, 5, 7, .62); backdrop-filter: blur(3px); }
+  #pause[hidden] { display: none; }
+  #pause .p-k { font-size: 10.5px; letter-spacing: .4em; color: #8aa0aa; text-align: center; margin-bottom: 10px; }
+  #pause .p-t { font-size: clamp(13px, 2vw, 16px); letter-spacing: .26em; color: #e6eef2; text-align: center; }
+  #pause .p-h { margin-top: 16px; font-size: 11px; letter-spacing: .12em; color: #6b7f89; text-align: center; line-height: 1.8; }
+  #err { position: fixed; inset: 0; z-index: 60; display: none; padding: 6vh 7vw; overflow: auto; background: #0b0f12; font-size: 12px; line-height: 1.6; color: #ffb4a8; white-space: pre-wrap; }
+  #err.on { display: block; }
+  #err b { display: block; font-size: 14px; letter-spacing: .2em; color: #ff7a63; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+  <canvas id="view"></canvas>
+
+  <div id="boot">
+    <div class="boot-in">
+      <div class="boot-tag">Station de pompage 09 &nbsp;·&nbsp; 02:40</div>
+      <h1>SILT &amp; RUST</h1>
+      <p>Chargement de la géométrie, des textures procédurales et du pipeline optique.</p>
+      <div class="bar"><i id="bootbar"></i></div>
+      <div id="bootmsg">INITIALISATION…</div>
+    </div>
+  </div>
+
+  <div id="pause" hidden>
+    <div>
+      <div class="p-k">FLUX INTERROMPU</div>
+      <div class="p-t">CLIQUEZ POUR REPRENDRE</div>
+      <div class="p-h">ÉCHAP libère la souris · R restaure le dernier checkpoint</div>
+    </div>
+  </div>
+
+  <div id="err"><b>ERREUR MOTEUR</b><span id="errmsg"></span></div>
+
+  <script type="module">
+    (async () => {
+      const parts = ['p0', 'p1', 'p2'];
+      try {
+        const texts = await Promise.all(
+          parts.map((p) => fetch('./parts/' + p, { cache: 'force-cache' }).then((r) => {
+            if (!r.ok) throw new Error('part ' + p + ' HTTP ' + r.status);
+            return r.text();
+          }))
+        );
+        const b64 = texts.join('').replace(/\s+/g, '');
+        const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+        const code = await new Response(stream).text();
+        const el = document.createElement('script');
+        el.type = 'module';
+        el.textContent = code;
+        document.body.appendChild(el);
+      } catch (e) {
+        document.getElementById('errmsg').textContent = String((e && e.stack) || e);
+        document.getElementById('err').classList.add('on');
+        document.getElementById('boot').classList.add('gone');
+      }
+    })();
+  </script>
+</body>
+</html>
