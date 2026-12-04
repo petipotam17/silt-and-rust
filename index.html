@@ -11,6 +11,7 @@
   body { font-family: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace; color: var(--ink); -webkit-font-smoothing: antialiased; }
   #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #05070a; cursor: crosshair; }
   #view.locked { cursor: none; }
+
   #boot { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: radial-gradient(120% 90% at 50% 40%, #10171c 0%, #05080a 55%, #000 100%); transition: opacity .7s ease; }
   #boot.gone { opacity: 0; pointer-events: none; }
   .boot-in { width: min(560px, 86vw); text-align: left; }
@@ -20,11 +21,13 @@
   .bar { height: 2px; background: #172025; overflow: hidden; }
   .bar i { display: block; height: 100%; width: 4%; background: #b9d2dd; transition: width .35s ease; }
   #bootmsg { margin-top: 12px; font-size: 11px; letter-spacing: .22em; color: #5d707a; }
+
   #pause { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(2, 5, 7, .62); backdrop-filter: blur(3px); }
   #pause[hidden] { display: none; }
   #pause .p-k { font-size: 10.5px; letter-spacing: .4em; color: #8aa0aa; text-align: center; margin-bottom: 10px; }
   #pause .p-t { font-size: clamp(13px, 2vw, 16px); letter-spacing: .26em; color: #e6eef2; text-align: center; }
   #pause .p-h { margin-top: 16px; font-size: 11px; letter-spacing: .12em; color: #6b7f89; text-align: center; line-height: 1.8; }
+
   #err { position: fixed; inset: 0; z-index: 60; display: none; padding: 6vh 7vw; overflow: auto; background: #0b0f12; font-size: 12px; line-height: 1.6; color: #ffb4a8; white-space: pre-wrap; }
   #err.on { display: block; }
   #err b { display: block; font-size: 14px; letter-spacing: .2em; color: #ff7a63; margin-bottom: 14px; }
@@ -52,13 +55,12 @@
   </div>
 
   <div id="err"><b>ERREUR MOTEUR</b><span id="errmsg"></span></div>
-
   <script type="module">
     (async () => {
-      const parts = ['p0', 'p1', 'p2'];
       try {
+        const parts = ['p0', 'p1', 'p2', 'p3'];
         const texts = await Promise.all(
-          parts.map((p) => fetch('./parts/' + p, { cache: 'force-cache' }).then((r) => {
+          parts.map((p) => fetch('./parts/' + p, { cache: 'no-cache' }).then((r) => {
             if (!r.ok) throw new Error('part ' + p + ' HTTP ' + r.status);
             return r.text();
           }))
